@@ -61,16 +61,10 @@ show_menu() {
     local selected=0
     local total=${#options[@]}
 
-    # Save cursor position and hide cursor
-    echo -ne "\033[s\033[?25l"
+    # Clear screen and position cursor at top
+    clear
 
     while true; do
-        # Restore cursor position
-        echo -ne "\033[u"
-
-        # Clear from cursor to end of screen
-        echo -ne "\033[J"
-
         # Print header
         echo -e "${CYAN}┌─────────────────────────────────────────────--┐${NC}"
         echo -e "${CYAN}│${WHITE}      Claude Settings Editor${CYAN}                   │${NC}"
@@ -102,12 +96,14 @@ show_menu() {
                         if [[ $selected -lt 0 ]]; then
                             selected=$((total - 1))
                         fi
+                        clear
                         ;;
                     '[B') # Down arrow
                         ((selected++))
                         if [[ $selected -ge $total ]]; then
                             selected=0
                         fi
+                        clear
                         ;;
                 esac
                 ;;
@@ -115,16 +111,11 @@ show_menu() {
                 break
                 ;;
             'q'|'Q')
-                # Show cursor and exit
-                echo -ne "\033[?25h"
                 echo -e "\n${YELLOW}Exiting...${NC}"
                 exit 0
                 ;;
         esac
     done
-
-    # Show cursor
-    echo -ne "\033[?25h"
 
     return $selected
 }
@@ -187,8 +178,6 @@ confirm_edit() {
 # Main function
 main() {
 
-    echo -e "${CYAN}Claude Settings Editor${NC}"
-
     # Show initial file selection menu
     local options=(
         "~/.claude/settings.json (global)"
@@ -196,7 +185,6 @@ main() {
         ".claude/settings.local.json (personal project)"
     )
 
-    echo -e "\n${WHITE}Which Claude settings file would you like to edit?${NC}"
     show_menu "${options[@]}"
     local selected=$?
 
