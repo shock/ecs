@@ -55,6 +55,32 @@ find_claude_dir() {
     fi
 }
 
+export FIRST_RUN=1
+
+# Function to clear menu area without clearing terminal history
+clear_menu_area() {
+    local options=("$@")
+
+    # Output enough blank lines to clear the menu area
+    # Menu has header (4 lines) + options + footer (2 lines) + padding
+    local lines_needed=$((4 + ${#options[@]} + 2 + 2))  # Add extra padding
+
+    # If not first run, start by moving cursor up lines_needed minus 1
+    if [[ -z "$FIRST_RUN" ]]; then
+        echo -ne "\033[${lines_needed}A"
+        # move cursor down one line to avoid overwriting prompt
+        echo -ne "\033[1B"
+    else
+        unset FIRST_RUN
+    fi
+
+    for ((i=0; i<lines_needed; i++)); do
+        echo "                                                                                                           "
+    done
+    # Move cursor back to top of menu area
+    echo -ne "\033[${lines_needed}A"
+}
+
 # Function to display menu with selection
 show_menu() {
     local options=("$@")
@@ -62,7 +88,7 @@ show_menu() {
     local total=${#options[@]}
 
     # Clear screen and position cursor at top
-    clear
+    clear_menu_area "${options[@]}"
 
     while true; do
         # Print header
@@ -96,14 +122,14 @@ show_menu() {
                         if [[ $selected -lt 0 ]]; then
                             selected=$((total - 1))
                         fi
-                        clear
+                        clear_menu_area "${options[@]}"
                         ;;
                     '[B') # Down arrow
                         ((selected++))
                         if [[ $selected -ge $total ]]; then
                             selected=0
                         fi
-                        clear
+                        clear_menu_area "${options[@]}"
                         ;;
                 esac
                 ;;
